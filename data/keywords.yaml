@@ -29,6 +29,16 @@ edc:
   - edc android
   - terminal edc
   - electronic data capture
+  # Bentuk lain di judul portal bank (BRI auction-info 2 Des 2026:
+  # "Sewa Layanan SIM Card Untuk APN EDC", "... Untuk EDC Agen BRILink").
+  - apn edc
+  - untuk edc
+  - edc agen
+  - edc brilink
+  - perangkat edc
+  - sewa edc
+  - pengadaan edc
+  - layanan edc
 
 # Kata kunci tender alih daya (tenaga kerja), hanya dari portal.
 alih_daya:
@@ -104,6 +114,8 @@ alih_data:
 # api, ai, ti) atau "sistem"/"digital" sendirian (Sistem Kelistrikan, Digital Branch).
 aplikasi_it:
   - aplikasi
+  - monitoring system
+  - command center
   - application
   - software
   - perangkat lunak

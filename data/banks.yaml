@@ -26,13 +26,19 @@ banks:
   - name: BRI
     aliases: ["Bank Rakyat Indonesia", "BRI", "BBRI"]
     group: bumn
-    access: vendor_login
+    access: public
     vendor_registration_url: "https://tdronline.bri.co.id/"
     vendor_registration_note: "Daftar akun di tdronline, lalu login di eproc.bri.co.id (dilindungi Incapsula)."
-    sources: []
+    sources:
+      - url: "https://bri.co.id/web/guest/auction-info"
+        type: html
+        needs_js: true
     notes: >-
-      Portal eproc.bri.co.id wajib login vendor; diblokir WAF Incapsula saat
-      dicek HTTP biasa. Pantau lewat berita. Kasus KPK pengadaan mesin EDC
+      Halaman publik "Auction Info" (bri.co.id/web/guest/auction-info) memuat
+      pengumuman tender umum bertanggal dengan PDF unduhan; HTTP biasa dijawab
+      403, jadi dibaca kolektor browser laptop (dicek 2 Desember 2026: 7 entri,
+      antara lain SIM Card APN EDC dan Cash Replenishment ATM/CRM). Portal
+      eproc.bri.co.id tetap wajib login vendor. Kasus KPK pengadaan mesin EDC
       BRI 2020-2024.
 
   - name: Bank Mandiri

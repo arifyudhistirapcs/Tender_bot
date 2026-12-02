@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Optional
@@ -27,6 +28,15 @@ def _contains_any(haystack: str, needles: list[str]) -> Optional[str]:
     return None
 
 
+def _contains_word(haystack: str, needles: list[str]) -> Optional[str]:
+    """Seperti _contains_any, tetapi hanya cocok pada batas kata."""
+    for needle in needles:
+        word = normalize_text(needle)
+        if word and re.search(r"(?<![0-9a-z])" + re.escape(word) + r"(?![0-9a-z])", haystack):
+            return needle
+    return None
+
+
 def evaluate(item: Item, keywords: Keywords, today: date) -> FilterResult:
     """Terapkan aturan saringan ke satu item.
 
@@ -41,7 +51,9 @@ def evaluate(item: Item, keywords: Keywords, today: date) -> FilterResult:
     )
     item.category = None
 
-    hit_reject = _contains_any(text, keywords.reject)
+    # Kata buang dicocokkan sebagai kata utuh: "agunan" tidak boleh menolak
+    # "Ragunan" (BRI Command Center Ragunan, 2 Des 2026).
+    hit_reject = _contains_word(text, keywords.reject)
     if hit_reject:
         return FilterResult(False, f'kata buang "{hit_reject}"')
 
