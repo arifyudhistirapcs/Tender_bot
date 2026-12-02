@@ -1,11 +1,11 @@
 {
   "feed:https://finance.detik.com/rss": {
-    "consecutive_failures": 0,
-    "last_error": null,
+    "consecutive_failures": 1,
+    "last_error": "2026-12-02: gagal",
     "last_ok": "2026-12-02"
   },
   "feed:https://investasi.kontan.co.id/rss": {
-    "consecutive_failures": 11,
+    "consecutive_failures": 12,
     "last_error": "2026-12-02: gagal",
     "last_ok": "2026-11-24"
   },
@@ -55,7 +55,7 @@
     "last_ok": "2026-12-02"
   },
   "gdelt": {
-    "consecutive_failures": 50,
+    "consecutive_failures": 51,
     "last_error": "2026-12-02: HTTP 429 (rate limited)",
     "last_ok": "2026-10-23"
   },
