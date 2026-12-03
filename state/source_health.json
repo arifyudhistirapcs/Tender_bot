@@ -1,11 +1,11 @@
 {
   "feed:https://finance.detik.com/rss": {
-    "consecutive_failures": 2,
-    "last_error": "2026-12-03: gagal",
-    "last_ok": "2026-12-02"
+    "consecutive_failures": 0,
+    "last_error": null,
+    "last_ok": "2026-12-03"
   },
   "feed:https://investasi.kontan.co.id/rss": {
-    "consecutive_failures": 13,
+    "consecutive_failures": 14,
     "last_error": "2026-12-03: gagal",
     "last_ok": "2026-11-24"
   },
@@ -20,9 +20,9 @@
     "last_ok": "2026-12-03"
   },
   "feed:https://news.detik.com/rss": {
-    "consecutive_failures": 1,
-    "last_error": "2026-12-03: gagal",
-    "last_ok": "2026-12-02"
+    "consecutive_failures": 0,
+    "last_error": null,
+    "last_ok": "2026-12-03"
   },
   "feed:https://rss.tempo.co/": {
     "consecutive_failures": 0,
@@ -55,7 +55,7 @@
     "last_ok": "2026-12-03"
   },
   "gdelt": {
-    "consecutive_failures": 52,
+    "consecutive_failures": 53,
     "last_error": "2026-12-03: HTTP 429 (rate limited)",
     "last_ok": "2026-10-23"
   },
@@ -85,7 +85,7 @@
   "https://www.bankjatim.co.id/id/informasi/lelang-pengadaan": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_item_count": 380,
+    "last_item_count": 381,
     "last_ok": "2026-12-03"
   },
   "https://www.banksumut.co.id/archive-jasa-barang/": {

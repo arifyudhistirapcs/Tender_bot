@@ -524,5 +524,15 @@
     "new_items": 1,
     "slot": "pagi",
     "status": "ok"
+  },
+  {
+    "checked": 45,
+    "date": "2026-12-03",
+    "failed": 3,
+    "hour_wib": 16,
+    "mode": "light",
+    "new_items": 0,
+    "slot": "sore",
+    "status": "ok"
   }
 ]
