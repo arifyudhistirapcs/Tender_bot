@@ -1,11 +1,11 @@
 {
   "feed:https://finance.detik.com/rss": {
-    "consecutive_failures": 0,
-    "last_error": null,
+    "consecutive_failures": 1,
+    "last_error": "2026-12-04: gagal",
     "last_ok": "2026-12-04"
   },
   "feed:https://investasi.kontan.co.id/rss": {
-    "consecutive_failures": 15,
+    "consecutive_failures": 16,
     "last_error": "2026-12-04: gagal",
     "last_ok": "2026-11-24"
   },
@@ -20,9 +20,9 @@
     "last_ok": "2026-12-04"
   },
   "feed:https://news.detik.com/rss": {
-    "consecutive_failures": 1,
-    "last_error": "2026-12-04: gagal",
-    "last_ok": "2026-12-03"
+    "consecutive_failures": 0,
+    "last_error": null,
+    "last_ok": "2026-12-04"
   },
   "feed:https://rss.tempo.co/": {
     "consecutive_failures": 0,
@@ -55,7 +55,7 @@
     "last_ok": "2026-12-04"
   },
   "gdelt": {
-    "consecutive_failures": 54,
+    "consecutive_failures": 55,
     "last_error": "2026-12-04: HTTP 429 (rate limited)",
     "last_ok": "2026-10-23"
   },
@@ -83,10 +83,10 @@
     "last_ok": "2026-12-04"
   },
   "https://www.bankjatim.co.id/id/informasi/lelang-pengadaan": {
-    "consecutive_failures": 1,
-    "last_error": "2026-12-04: halaman terbuka tetapi 0 tautan (sebelumnya 381), dicoba ulang 1x",
+    "consecutive_failures": 0,
+    "last_error": null,
     "last_item_count": 381,
-    "last_ok": "2026-12-03"
+    "last_ok": "2026-12-04"
   },
   "https://www.banksumut.co.id/archive-jasa-barang/": {
     "consecutive_failures": 0,
