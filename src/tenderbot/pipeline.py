@@ -87,6 +87,9 @@ def enrich_priority_order(items: list[Item]) -> list[Item]:
 EMPTY_RETRY_DELAY_SECONDS = 5.0
 # Coba ulang hanya bila sumber ini biasanya berisi sedikitnya sekian item.
 EMPTY_RETRY_MIN_PREVIOUS = 10
+# Jumlah coba ulang. Bank Jatim 1 dan 4 Des 2026: kosong setelah 1x coba
+# ulang; dari laptop 1 Des, percobaan 1-2 kosong, ke-3 normal (476 tautan).
+EMPTY_RETRY_ATTEMPTS = 3
 
 
 def _collect_public(
@@ -106,15 +109,16 @@ def _collect_public(
             continue
         res: CollectResult = collector(fetcher, bank, src.url)
         previous_count = state.last_source_item_count(src.url)
-        retried = False
-        if (
+        retried = 0
+        # Situs kadang mengirim halaman kosong sesaat: coba ulang beberapa kali.
+        while (
             res.ok
             and len(res.items) == 0
             and previous_count is not None
             and previous_count >= EMPTY_RETRY_MIN_PREVIOUS
+            and retried < EMPTY_RETRY_ATTEMPTS
         ):
-            # Situs kadang mengirim halaman kosong sesaat: coba ulang SEKALI.
-            retried = True
+            retried += 1
             time.sleep(EMPTY_RETRY_DELAY_SECONDS)
             res = collector(fetcher, bank, src.url)
         if res.ok:
@@ -123,7 +127,7 @@ def _collect_public(
             if item_count == 0 and previous_count is not None and previous_count >= 10:
                 reason = (
                     f"halaman terbuka tetapi 0 tautan (sebelumnya {previous_count})"
-                    + (", dicoba ulang 1x" if retried else "")
+                    + (f", dicoba ulang {retried}x" if retried else "")
                 )
                 state.record_source_failure(src.url, reason, run_date)
                 report.failed.append((f"{bank.name} ({src.type})", reason))
@@ -134,7 +138,7 @@ def _collect_public(
                 state.record_source_ok(src.url, run_date, item_count=item_count)
                 out.extend(res.items)
         else:
-            err = (res.error or "gagal") + (", dicoba ulang 1x" if retried else "")
+            err = (res.error or "gagal") + (f", dicoba ulang {retried}x" if retried else "")
             state.record_source_failure(src.url, err, run_date)
             report.failed.append((f"{bank.name} ({src.type})", err))
     return out
