@@ -210,7 +210,8 @@ def test_portal_kosong_lalu_berisi_dipakai_tanpa_gagal(tmp_path):
     assert state.source_health[url]["consecutive_failures"] == 0
 
 
-def test_portal_kosong_dua_kali_gagal_dengan_alasan_dicoba_ulang(tmp_path):
+def test_portal_kosong_dua_kali_lalu_berisi_dipakai(tmp_path):
+    """Bank Jatim 1 Des 2026: percobaan 1-2 kosong, ke-3 normal."""
     url = "https://contoh.bank/pengadaan"
     state = State.load(tmp_path)
     state.record_source_ok(url, "2026-11-03", item_count=374)
@@ -218,9 +219,21 @@ def test_portal_kosong_dua_kali_gagal_dengan_alasan_dicoba_ulang(tmp_path):
 
     report = run_light(ff, [_portal_bank(url)], KW, state, TODAY, skip_news=True)
 
-    reason = "halaman terbuka tetapi 0 tautan (sebelumnya 374), dicoba ulang 1x"
+    assert report.failed == []
+    assert ff.calls.count(url) == 3
+
+
+def test_portal_kosong_terus_gagal_dengan_alasan_dicoba_ulang(tmp_path):
+    url = "https://contoh.bank/pengadaan"
+    state = State.load(tmp_path)
+    state.record_source_ok(url, "2026-11-03", item_count=374)
+    ff = _SeqFetcher(url, [_EMPTY, _EMPTY, _EMPTY, _EMPTY, _FULL])
+
+    report = run_light(ff, [_portal_bank(url)], KW, state, TODAY, skip_news=True)
+
+    reason = "halaman terbuka tetapi 0 tautan (sebelumnya 374), dicoba ulang 3x"
     assert report.failed == [("Bank Contoh (html)", reason)]
-    assert ff.calls.count(url) == 2  # hanya satu kali coba ulang
+    assert ff.calls.count(url) == 4  # satu percobaan + tiga coba ulang
 
 
 def test_portal_kosong_riwayat_kecil_tidak_dicoba_ulang(tmp_path):
@@ -245,7 +258,7 @@ def test_portal_kosong_dengan_riwayat_besar_dicatat_gagal(tmp_path):
         [_portal_bank(url)], KW, state, TODAY, skip_news=True,
     )
 
-    reason = "halaman terbuka tetapi 0 tautan (sebelumnya 374), dicoba ulang 1x"
+    reason = "halaman terbuka tetapi 0 tautan (sebelumnya 374), dicoba ulang 3x"
     assert report.failed == [("Bank Contoh (html)", reason)]
     assert report.source_candidates == [("Bank Contoh (html)", 0)]
     assert state.source_health[url]["consecutive_failures"] == 1
