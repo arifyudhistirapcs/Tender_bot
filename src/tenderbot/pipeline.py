@@ -335,8 +335,10 @@ def process_candidates(
     }
 
     titles_by_bank: dict[str, list[str]] = {}
+    titles_by_url: dict[str, list[str]] = {}
     for candidate in candidates:
         titles_by_bank.setdefault(normalize_text(candidate.bank), []).append(candidate.title)
+        titles_by_url.setdefault(candidate.url, []).append(candidate.title)
 
     # Item baru-unik dikumpulkan dulu; pengayaan berjalan sesudah saringan
     # (urutan prioritas + anggaran waktu), lalu keputusan status per item.
@@ -396,6 +398,7 @@ def process_candidates(
             enrich_item(item, fetcher,
                         shared_list_page=url_counts.get(item.url, 0) > 1
                         or nurl in source_urls,
+                        sibling_titles=tuple(titles_by_url.get(item.url, ())),
                         bank_names=names_by_bank.get(normalize_text(item.bank)))
         except Exception:
             pass  # kegagalan pengayaan tidak boleh menggagalkan run
