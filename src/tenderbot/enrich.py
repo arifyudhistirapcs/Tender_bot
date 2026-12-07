@@ -717,7 +717,7 @@ def enrich_item(item: Item, fetcher: Fetcher, max_pdfs: int = MAX_PDFS_PER_ITEM,
 
     # Terapkan field dari teks detail (HTML + konten REST).
     if not shared_list_page:
-        _apply_fields(item, extract_fields(detail_text))
+        _apply_fields(item, extract_fields(detail_text), "halaman detail")
 
     # 3. Baca lampiran PDF (maksimal N).
     for pdf_url in attachments[:max_pdfs]:
@@ -737,7 +737,7 @@ def enrich_item(item: Item, fetcher: Fetcher, max_pdfs: int = MAX_PDFS_PER_ITEM,
         # bila masuk pengecualian eksplisit (lihat _pdf_accepted).
         if not _pdf_accepted(item, ptext, len(attachments), shared_list_page):
             continue
-        _apply_fields(item, extract_fields(ptext))
+        _apply_fields(item, extract_fields(ptext), "PDF")
         if item.attachment_url is None:
             item.attachment_url = pdf_url
 
@@ -817,11 +817,17 @@ _ENRICH_FIELDS = (
 )
 
 
-def _apply_fields(item: Item, fields: dict) -> None:
-    """Isi hanya field yang masih None pada item. JANGAN menimpa."""
+def _apply_fields(item: Item, fields: dict, source: str = "") -> None:
+    """Isi hanya field yang masih None pada item. JANGAN menimpa.
+
+    source: asal teks ("PDF" / "halaman detail"), dicatat per field supaya
+    alasan "sudah tutup" bisa menyebut dari mana tanggal tutupnya.
+    """
     for key in _ENRICH_FIELDS:
         if key in fields and getattr(item, key) is None:
             setattr(item, key, fields[key])
+            if source:
+                item.date_sources[key] = source
 
 
 def _snapshot(item: Item) -> tuple:

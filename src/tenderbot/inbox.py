@@ -11,7 +11,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .models import Item
+from .models import Item, split_row_dates
 
 
 class InboxError(Exception):
@@ -86,12 +86,22 @@ def load_inbox(path: Path) -> InboxLoadResult:
         if attachment_url is not None and not isinstance(attachment_url, str):
             result.rejected.append(f"item #{idx} ({url}): attachment_url harus string")
             continue
+        # Baris tabel BNI menempelkan tanggal buka, tanggal tutup, dan OPEN/CLOSED
+        # ke judul. Pisahkan: judul bersih, tanggal kedua = tanggal tutup.
+        title, row_open, row_close, row_mark = split_row_dates(str(raw.get("title", "")))
         result.items.append(
             Item(
                 bank=str(bank),
-                title=str(raw.get("title", "")),
+                title=title,
+                reg_open=row_open,
+                reg_close=row_close,
+                row_mark=row_mark,
+                date_sources=(
+                    {**({"reg_close": "tabel portal"} if row_close else {}),
+                     **({"deadline": "tabel portal"} if raw.get("deadline") else {})}
+                ),
                 url=str(url),
-                published=raw.get("published"),
+                published=raw.get("published") or row_open,
                 deadline=raw.get("deadline"),
                 value_idr=value,
                 source_type=str(raw.get("source_type", "berita")),

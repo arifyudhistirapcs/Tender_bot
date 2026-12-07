@@ -47,7 +47,7 @@ def test_b_detail_text_enriches_only_after_title_filter_then_closes(tmp_path):
     report = RunReport(run_date=TODAY.isoformat(), mode="light")
     process_candidates([item], KW, State.load(tmp_path), TODAY, TODAY.isoformat(), report, enrich=False)
     assert item.submit_close == "2026-11-06"
-    assert ("BSI", item.title, "sudah tutup") in report.dropped
+    assert ("BSI", item.title, "sudah tutup (tutup 6 Nov 2026)") in report.dropped
 
 
 def test_c_result_announcement_closes_matching_tender_same_bank(tmp_path):

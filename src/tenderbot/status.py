@@ -84,6 +84,31 @@ def _last_close(item: Item) -> Optional[date]:
     return max(dates) if dates else None
 
 
+_SHORT_MONTHS = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+                 "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+
+
+def closed_reason(item: Item) -> str:
+    """Alasan "sudah tutup" dengan tanggal tutup dan asalnya.
+
+    Contoh: "sudah tutup (tutup 27 Nov 2026, dari PDF)". Tanpa tanggal tapi
+    ada penanda CLOSED: "sudah tutup (ditandai CLOSED di portal)". Asal tak
+    diketahui: tanggalnya saja.
+    """
+    best = None  # (tanggal, asal)
+    for key in ("reg_close", "submit_close", "deadline"):
+        d = parse_iso_date(getattr(item, key))
+        if d is not None and (best is None or d > best[0]):
+            best = (d, item.date_sources.get(key, ""))
+    if best is None:
+        if item.row_mark == "closed" or title_status_marker(item.title) == STATUS_CLOSED:
+            return "sudah tutup (ditandai CLOSED di portal)"
+        return "sudah tutup"
+    d, src = best
+    text = f"tutup {d.day} {_SHORT_MONTHS[d.month - 1]} {d.year}"
+    return f"sudah tutup ({text}, dari {src})" if src else f"sudah tutup ({text})"
+
+
 # Penanda status eksplisit di judul: hanya bentuk dalam kurung atau di akhir
 # judul, supaya kata biasa di tengah judul ("Closed Loop") tidak terbaca.
 _RE_MARK_CLOSED = re.compile(
@@ -108,6 +133,10 @@ def compute_status(item: Item, today: date) -> str:
     if is_result_announcement(item.title):
         return STATUS_CLOSED
     marker = title_status_marker(item.title)
+    if item.row_mark == "closed":
+        marker = STATUS_CLOSED
+    elif item.row_mark == "open" and marker is None:
+        marker = STATUS_ONGOING
     if marker == STATUS_CLOSED:
         return STATUS_CLOSED
 
@@ -164,7 +193,7 @@ def report_decision(item: Item, today: date) -> tuple[bool, str]:
     status = item.status or compute_status(item, today)
 
     if status == STATUS_CLOSED:
-        reason = "pengumuman hasil" if is_result_announcement(item.title) else "sudah tutup"
+        reason = "pengumuman hasil" if is_result_announcement(item.title) else closed_reason(item)
         return (False, reason)
 
     if status == STATUS_UNKNOWN:

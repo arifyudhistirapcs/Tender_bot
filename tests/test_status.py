@@ -63,7 +63,7 @@ def test_smart_edc_tutup_untuk_26_okt():
     assert it.status == STATUS_CLOSED
     send_ok, reason = report_decision(it, date(2026, 10, 26))
     assert not send_ok
-    assert reason == "sudah tutup"
+    assert reason.startswith("sudah tutup (tutup ")
 
 
 def test_smart_edc_berjalan_untuk_23_okt():
