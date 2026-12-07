@@ -663,7 +663,8 @@ def _fetch_wp_detail(item: Item, fetcher: Fetcher) -> tuple[str, list[str], Opti
 
 def enrich_item(item: Item, fetcher: Fetcher, max_pdfs: int = MAX_PDFS_PER_ITEM,
                 shared_list_page: bool = False,
-                bank_names: Optional[list[str]] = None) -> Item:
+                bank_names: Optional[list[str]] = None,
+                sibling_titles: tuple[str, ...] = ()) -> Item:
     """Buka halaman detail item lalu lampiran PDF; isi field yang kosong.
 
     Penemuan lampiran: tautan PDF/gambar/tombol/onclick/data-* di HTML, lalu
@@ -735,7 +736,8 @@ def enrich_item(item: Item, fetcher: Fetcher, max_pdfs: int = MAX_PDFS_PER_ITEM,
             continue
         # Lampiran hanya dipakai bila judul item cocok dengan isi PDF, atau
         # bila masuk pengecualian eksplisit (lihat _pdf_accepted).
-        if not _pdf_accepted(item, ptext, len(attachments), shared_list_page):
+        if not _pdf_accepted(item, ptext, len(attachments), shared_list_page,
+                             sibling_titles):
             continue
         _apply_fields(item, extract_fields(ptext), "PDF")
         if item.attachment_url is None:
@@ -757,16 +759,39 @@ def _norm_words(text: str) -> list[str]:
     return _RE_NON_WORD.sub(" ", (text or "").lower()).split()
 
 
-def pdf_matches_title(title: str, pdf_text: str) -> bool:
+def pdf_matches_title(title: str, pdf_text: str,
+                      sibling_titles: tuple[str, ...] = ()) -> bool:
     """True bila >=80% kata judul (ternormalisasi) ada di 600 karakter awal
-    teks PDF (ternormalisasi). Aturan sama dengan kolektor laptop."""
+    teks PDF (ternormalisasi). Aturan sama dengan kolektor laptop.
+
+    sibling_titles: judul tender lain di halaman daftar yang sama. Terhadap
+    tiap judul saudara, kata yang HANYA dimiliki judul ini (mis. "semarang"
+    vs "bsd") harus ada di kepala PDF minimal separuh, dan tidak lebih jarang
+    daripada kata khas saudara itu; kalau tidak, PDF milik tender lain.
+    """
     words = _norm_words(title)
     if not words:
         return False
     head = " ".join(_norm_words(pdf_text))[:PDF_TITLE_HEAD_CHARS]
     head_words = set(head.split())
     hit = sum(1 for w in words if w in head_words)
-    return hit / len(words) >= PDF_TITLE_MATCH_RATIO
+    if hit / len(words) < PDF_TITLE_MATCH_RATIO:
+        return False
+    own_set = set(words)
+    own_norm = " ".join(words)
+    for sibling in sibling_titles:
+        sib_words = _norm_words(sibling)
+        if " ".join(sib_words) == own_norm:
+            continue
+        sib_set = set(sib_words)
+        own_only, sib_only = own_set - sib_set, sib_set - own_set
+        if not own_only or not sib_only:
+            continue  # satu judul memuat judul lain: tak ada pembeda
+        own_hit = len(own_only & head_words) / len(own_only)
+        sib_hit = len(sib_only & head_words) / len(sib_only)
+        if own_hit < 0.5 or own_hit < sib_hit:
+            return False
+    return True
 
 
 # Segmen terakhir path yang menandakan halaman daftar yang dipakai banyak item.
@@ -789,7 +814,8 @@ def _is_shared_list_url(url: str) -> bool:
 
 
 def _pdf_accepted(item: Item, pdf_text: str, n_attachments: int,
-                  shared_list_page: bool = False) -> bool:
+                  shared_list_page: bool = False,
+                  sibling_titles: tuple[str, ...] = ()) -> bool:
     """Boleh memakai PDF ini untuk item?
 
     1. Judul item cocok dengan awal teks PDF -> ya.
@@ -800,7 +826,7 @@ def _pdf_accepted(item: Item, pdf_text: str, n_attachments: int,
        langsung di langkah 1 enrich_item, tanpa pemeriksaan judul.)
     3. Selain itu -> tidak (abaikan PDF).
     """
-    if pdf_matches_title(item.title, pdf_text):
+    if pdf_matches_title(item.title, pdf_text, sibling_titles):
         return True
     return (n_attachments == 1 and not shared_list_page
             and not _is_shared_list_url(item.url))
