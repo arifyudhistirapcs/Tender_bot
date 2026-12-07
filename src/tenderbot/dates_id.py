@@ -125,6 +125,9 @@ def parse_date_range(text: str) -> tuple[Optional[date], Optional[date]]:
         return (None, None)
     # Cari semua tanggal dulu; bila ada >=2 dan ada penanda rentang, ambil
     # dua tanggal pertama sebagai (mulai, selesai).
+    listed = _parse_date_list(text)
+    if listed:
+        return listed
     mr = _RE_MONTH_RANGE.search(text)
     if mr:
         m1 = _MONTHS.get(mr.group(2).lower().rstrip("."))
@@ -156,6 +159,43 @@ def parse_date_range(text: str) -> tuple[Optional[date], Optional[date]]:
     if all_dates:
         return (all_dates[0], None)
     return (None, None)
+
+
+# "3, 4, dan 7 Desember 2026" / "3 dan 4 Desember 2026": daftar hari satu bulan.
+_RE_DAY_LIST = re.compile(
+    rf"(?<![\d/-])((?:\d{{1,2}}\s*,\s*)*\d{{1,2}})\s*,?\s*(?:dan|&)\s*(\d{{1,2}})\s+({_MONTH_ALT})\.?\s+(\d{{2}}|\d{{4}})\b",
+    re.IGNORECASE,
+)
+# "29, 30 November dan 1 Desember 2026": daftar yang melewati pergantian bulan.
+_RE_DAY_LIST_MONTHS = re.compile(
+    rf"(?<![\d/-])((?:\d{{1,2}}\s*,\s*)*\d{{1,2}})\s+({_MONTH_ALT})\.?\s*,?\s*(?:dan|&)\s*(\d{{1,2}})\s+({_MONTH_ALT})\.?\s+(\d{{2}}|\d{{4}})\b",
+    re.IGNORECASE,
+)
+
+
+def _parse_date_list(text: str) -> Optional[tuple[date, date]]:
+    """Daftar tanggal dipisah koma/"dan" -> (tanggal pertama, tanggal terakhir)."""
+    m = _RE_DAY_LIST_MONTHS.search(text)
+    if m:
+        m1 = _MONTHS.get(m.group(2).lower().rstrip("."))
+        m2 = _MONTHS.get(m.group(4).lower().rstrip("."))
+        y2 = _expand_year(m.group(5))
+        if m1 and m2:
+            first_day = int(re.findall(r"\d+", m.group(1))[0])
+            first = _mk_date(first_day, m1, y2 - 1 if m1 > m2 else y2)
+            last = _mk_date(int(m.group(3)), m2, y2)
+            if first and last and first <= last:
+                return (first, last)
+    m = _RE_DAY_LIST.search(text)
+    if m:
+        month = _MONTHS.get(m.group(3).lower().rstrip("."))
+        year = _expand_year(m.group(4))
+        if month:
+            first = _mk_date(int(re.findall(r"\d+", m.group(1))[0]), month, year)
+            last = _mk_date(int(m.group(2)), month, year)
+            if first and last and first <= last:
+                return (first, last)
+    return None
 
 
 def _all_dates(text: str) -> list[date]:
