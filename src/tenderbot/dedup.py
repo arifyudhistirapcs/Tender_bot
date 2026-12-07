@@ -15,7 +15,7 @@ NEAR_DUP_WINDOW_DAYS = 60
 NEAR_DUP_RATIO = 0.90
 
 _BRANCH_MARKER = re.compile(
-    r"\b(?:kantor\s+cabang|kc|kcu|kcp|cabang|kanwil|wilayah)\s+([a-z0-9]+)",
+    r"\b(?:kantor\s+cabang|kc|kcu|kcp|cabang|kanwil|wilayah|menara(?:\s+bri)?)\s+([a-z0-9]+)",
     re.IGNORECASE,
 )
 _NUMBER = re.compile(r"\b\d+\b")

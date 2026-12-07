@@ -8,7 +8,7 @@ import unicodedata
 from dataclasses import dataclass, field, asdict
 from datetime import date
 from typing import Optional
-from .dates_id import _MONTHS
+from .dates_id import _MONTHS, parse_single_date
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 
 
@@ -44,6 +44,8 @@ class Item:
     vendor_registration_url: Optional[str] = None  # URL daftar vendor bank (dari banks.yaml)
     vendor_registration_note: Optional[str] = None  # catatan singkat cara daftar
     status: Optional[str] = None        # akan_dibuka | berjalan | tutup | tidak_diketahui
+    date_sources: dict = field(default_factory=dict)  # field tanggal -> asal (pdf | halaman detail | tabel portal)
+    row_mark: Optional[str] = None      # penanda OPEN/CLOSED dari baris portal (open | closed)
     fingerprint: str = field(default="", compare=False)
 
     def to_dict(self) -> dict:
@@ -91,6 +93,30 @@ def strip_title_date(title: str) -> str:
         return ""
     text = _TITLE_DATE_LEAD.sub("", title, count=1)
     return _TITLE_DATE_TAIL.sub("", text, count=1).strip()
+
+# Baris tabel BNI: "<judul> <tgl buka> <tgl tutup> OPEN|CLOSED" jadi satu teks.
+_RE_ROW_DATES = re.compile(
+    rf"^(?P<title>.+?)\s+(?P<d1>{_TITLE_DATE})\s+(?P<d2>{_TITLE_DATE})"
+    r"(?:\s+(?P<mark>OPEN|CLOSED))?\s*$",
+    re.IGNORECASE,
+)
+
+
+def split_row_dates(title: str) -> tuple[str, Optional[str], Optional[str], Optional[str]]:
+    """Pisahkan judul baris portal dari dua tanggal dan penanda OPEN/CLOSED.
+
+    Mengembalikan (judul_bersih, tanggal_buka_iso, tanggal_tutup_iso, penanda)
+    dengan penanda "open"/"closed"/None. Bila judul tidak berpola dua tanggal
+    di akhir, judul dikembalikan apa adanya dan sisanya None.
+    """
+    m = _RE_ROW_DATES.match(title or "")
+    if not m:
+        return (title, None, None, None)
+    d1, d2 = parse_single_date(m["d1"]), parse_single_date(m["d2"])
+    if d1 is None or d2 is None:
+        return (title, None, None, None)
+    mark = m["mark"].lower() if m["mark"] else None
+    return (m["title"].strip(), d1.isoformat(), d2.isoformat(), mark)
 
 
 def canonical_url(url: str) -> str:
