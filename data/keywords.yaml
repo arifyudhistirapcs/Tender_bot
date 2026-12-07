@@ -95,6 +95,14 @@ alih_daya:
   - jasa kas titipan
   - kas titipan
   - pengolahan uang
+  # Pengelolaan gedung/menara = layanan berbasis tenaga kerja (arahan 7 Des 2026).
+  # Tanpa kata tunggal gedung/menara: Renovasi Gedung harus tetap dibuang.
+  - pengelolaan gedung
+  - pengelolaan menara
+  - jasa pengelolaan gedung
+  - building management
+  - facility management
+  - property management
 
 # Kata kunci tender alih data, hanya dari portal.
 alih_data:
@@ -128,6 +136,15 @@ aplikasi_it:
   - laptop
   - komputer
   - jaringan komunikasi data
+  - jaringan komunikasi
+  - jaringan internet
+  - komunikasi internet
+  - vsat
+  - satelit
+  - secure access service edge
+  - secured access service edge
+  - sd-wan
+  - wide area network
   - network
   - firewall
   - data center
