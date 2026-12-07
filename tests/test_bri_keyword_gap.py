@@ -45,3 +45,14 @@ def test_judul_bri_baru_lolos(title, published, category):
 def test_judul_bukan_target_tetap_dibuang(title, published):
     result, _ = _eval(title, published)
     assert not result.passed
+
+
+def test_menara_bsd_dan_semarang_bukan_duplikat():
+    from tenderbot.dedup import is_near_duplicate
+    from tenderbot.models import normalize_text
+    base = "Pengumuman Tender Umum Pengadaan Pekerjaan Jasa Pengelolaan Menara BRI {} Periode Tahun 2027 - 2028"
+    a = Item(bank="BRI", title=base.format("BSD"), url=URL, published="2026-12-03")
+    seen = [("BRI", normalize_text(base.format("Semarang")), "2026-12-03")]
+    assert not is_near_duplicate(a, seen, TODAY)
+    same = [("BRI", normalize_text(base.format("BSD")), "2026-12-03")]
+    assert is_near_duplicate(a, same, TODAY)
