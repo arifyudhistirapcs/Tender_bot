@@ -5,7 +5,7 @@
     "last_ok": "2026-12-08"
   },
   "feed:https://investasi.kontan.co.id/rss": {
-    "consecutive_failures": 19,
+    "consecutive_failures": 20,
     "last_error": "2026-12-08: gagal",
     "last_ok": "2026-11-24"
   },
@@ -25,7 +25,7 @@
     "last_ok": "2026-12-08"
   },
   "feed:https://rss.tempo.co/": {
-    "consecutive_failures": 1,
+    "consecutive_failures": 2,
     "last_error": "2026-12-08: gagal",
     "last_ok": "2026-12-07"
   },
@@ -55,7 +55,7 @@
     "last_ok": "2026-12-08"
   },
   "gdelt": {
-    "consecutive_failures": 58,
+    "consecutive_failures": 59,
     "last_error": "2026-12-08: HTTP 429 (rate limited)",
     "last_ok": "2026-10-23"
   },
