@@ -352,6 +352,9 @@ _RE_DURATION = re.compile(
 )
 
 
+_RE_YEAR_NUM = re.compile(r"(?:19|20)\d\d")
+
+
 _RE_TERAKHIR = re.compile(r"\s+terakhir\b", re.IGNORECASE)
 
 
@@ -362,6 +365,10 @@ def _extract_duration(flat: str) -> Optional[str]:
     for m in _RE_DURATION.finditer(flat):
         # "3 (Tiga) Tahun terakhir" / "kurun waktu ..." = riwayat pengalaman.
         if _RE_TERAKHIR.match(flat, m.end()) or _RE_EXPERIENCE_DURATION.search(flat[max(0, m.start() - 50): m.start()]):
+            continue
+        # Angka tahun ("10 Desember 2026 Hari/Tanggal ...") bukan durasi, dan
+        # "Hari/Tanggal" adalah label, bukan satuan.
+        if _RE_YEAR_NUM.fullmatch(m.group(1)) or flat[m.end(): m.end() + 1] == "/":
             continue
         num = m.group(1).replace(".", "")
         return f"{num} {m.group(2).lower()}"
@@ -408,6 +415,15 @@ def _extract_reg_dates(flat: str) -> tuple[Optional[str], Optional[str]]:
     Karena itu pengambilan dokumen diprioritaskan dan setiap kemunculan label
     dicoba sampai satu jendela benar-benar menghasilkan tanggal.
     """
+    # Bila ada label "Tanggal Pendaftaran" eksplisit, jadwal itu yang dipakai;
+    # label "Tanggal Pengumuman" di dekatnya hanya tanggal terbit.
+    for m in re.finditer(r"tanggal\s+pendaftaran\s*:?", flat, re.IGNORECASE):
+        start, end = parse_date_range(flat[m.end(): m.end() + 120])
+        if start or end:
+            return (
+                start.isoformat() if start else None,
+                end.isoformat() if end else None,
+            )
     for label in (r"pengambilan\s+dokumen", r"pendaftaran"):
         for match in re.finditer(label, flat, re.IGNORECASE):
             first = flat[match.start(): match.start() + 300]
