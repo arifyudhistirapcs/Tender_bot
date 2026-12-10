@@ -113,3 +113,26 @@ def test_dry_run_tidak_mengirim(capsys):
     assert outcome.dry_run and not outcome.sent
     out = capsys.readouterr().out
     assert "Tidak ada info tender EDC, alih daya, aplikasi/IT, atau alih data baru" in out
+
+
+def test_judul_pendek_utuh_di_textparagraph_subtitle_nama_bank():
+    judul = "Pengumuman Tender Umum Pengadaan HSM Untuk BRIMO UKLN Taiwan"
+    it = _berjalan(bank="BRI", title=judul)
+    card = build_message([it], 43, [])["cardsV2"][0]["card"]
+    assert card["header"]["subtitle"] == "BRI"
+    first = card["sections"][0]["widgets"][0]
+    assert first == {"textParagraph": {"text": f"<b>{judul}</b>"}}
+
+
+def test_judul_dengan_ampersand_di_escape_sekali():
+    it = _berjalan(bank="BNI", title="Key Protection & Key Management <HSM>")
+    card = build_message([it], 43, [])["cardsV2"][0]["card"]
+    text = card["sections"][0]["widgets"][0]["textParagraph"]["text"]
+    assert text == "<b>Key Protection &amp; Key Management &lt;HSM&gt;</b>"
+    assert "BNI" == card["header"]["subtitle"]
+
+
+def test_subtitle_kategori_bila_bank_kosong():
+    it = _berjalan(bank="", title="Judul")
+    card = build_message([it], 43, [])["cardsV2"][0]["card"]
+    assert card["header"]["subtitle"] == card["header"]["title"]
