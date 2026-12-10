@@ -12,6 +12,7 @@ masuk ke file maupun log.
 
 from __future__ import annotations
 
+import html
 import json
 import os
 from dataclasses import dataclass
@@ -25,10 +26,6 @@ from .status import STATUS_ONGOING, STATUS_UNKNOWN, STATUS_UPCOMING
 
 WEBHOOK_ENV = "GCHAT_WEBHOOK_URL"
 SEND_TIMEOUT = 20
-
-# Judul yang melebihi ambang ini ditaruh di widget teks sendiri (tidak dipotong),
-# bukan di subtitle header kartu Google Chat yang akan terpangkas.
-TITLE_SUBTITLE_MAX = 80
 
 _CATEGORY_ORDER = ("edc", "alih_daya", "aplikasi_it", "alih_data")
 _CATEGORY_CARD_TITLES = {
@@ -105,10 +102,11 @@ def _item_card(item: Item) -> dict:
     """
     widgets: list[dict] = []
 
-    # Judul utuh bila panjang (subtitle header memotong di ~sekian karakter).
-    long_title = len(item.title) > TITLE_SUBTITLE_MAX
-    if long_title:
-        widgets.append({"textParagraph": {"text": f"<b>{item.title}</b>"}})
+    # Judul SELALU utuh di widget pertama: subtitle header terpotong di HP
+    # (~40 karakter). textParagraph memakai HTML terbatas, jadi di-escape sekali.
+    widgets.append(
+        {"textParagraph": {"text": f"<b>{html.escape(item.title, quote=False)}</b>"}}
+    )
 
     rows: list[tuple[str, Optional[str]]] = [
         ("Sumber" if item.group == "pemerintah" else "Bank", item.bank),
@@ -139,9 +137,9 @@ def _item_card(item: Item) -> dict:
     if buttons:
         widgets.append({"buttonList": {"buttons": buttons}})
 
-    # Subtitle header: judul pendek utuh, atau nama bank bila judul sudah di widget.
+    # Subtitle header: nama bank/sumber, bukan judul tender.
     category_title = _CATEGORY_CARD_TITLES[_category(item)]
-    subtitle = item.title if not long_title else (item.bank or category_title)
+    subtitle = item.bank or category_title
     return {
         "cardId": item.fingerprint[:16] or "tender",
         "card": {
