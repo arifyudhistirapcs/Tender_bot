@@ -197,15 +197,15 @@ banks:
     access: public
     vendor_registration_note: "Daftar per tender, datang langsung ke kantor pusat Medan. Telp 061-4515100 ext. 1623."
     sources:
-      - url: "https://www.banksumut.co.id/feed/"
-        type: rss
-      - url: "https://www.banksumut.co.id/archive-jasa-barang/"
+      - url: "https://www.banksumut.co.id/id/pengadaan"
         type: html
     notes: >-
-      Daftar tender publik WordPress; tiap pengumuman post jasa_barang.
-      /feed/ menjawab RSS (feed seluruh situs). Arsip HTML server-side,
-      pola URL /jasa_barang/<slug>/. Rincian ada di lampiran unduhan.
-      Sedang menayangkan tender Sewa Beli Mesin Smart EDC (13 Okt 2026).
+      Sejak Des 2026 halaman pengadaan pindah dari /archive-jasa-barang/ (404)
+      ke /id/pengadaan; feed RSS lama juga 404. HTML server-side, terbaca
+      tanpa browser: tiap pengumuman satu <article class="pc-card"> berisi
+      judul, nomor referensi, "Dipublikasikan DD Bulan YYYY", dan tautan PDF
+      (/storage/procurements/<hash>.pdf) bila ada. /id/lelang adalah lelang
+      agunan, jangan dipakai.
 
   - name: Bank Jatim
     aliases: ["Bank Jatim", "Bank Pembangunan Daerah Jawa Timur", "BJTM"]
