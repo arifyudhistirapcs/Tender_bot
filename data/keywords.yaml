@@ -176,6 +176,7 @@ aplikasi_it:
   - pengadaan hsm
   - hsm untuk
   - brimo
+  - perekam data transaksi
 # Kata buang: bila muncul, item dibuang apa pun isinya.
 # "lelang" di bank sering berarti penjualan agunan, bukan pengadaan.
 reject:

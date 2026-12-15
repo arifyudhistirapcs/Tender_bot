@@ -92,7 +92,9 @@ class _ListedLinkExtractor(HTMLParser):
             title = self._text(node)
             container = next(
                 (parent for parent in reversed(node["ancestors"])
-                 if parent["tag"] == "li"),
+                 if parent["tag"] == "li"
+                 or (parent["tag"] == "article"
+                     and "pc-card" in (parent["attrs"].get("class") or ""))),
                 None,
             )
             context = self._text(container) if container else title
