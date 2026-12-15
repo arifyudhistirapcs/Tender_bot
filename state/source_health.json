@@ -1,17 +1,17 @@
 {
   "feed:https://finance.detik.com/rss": {
-    "consecutive_failures": 1,
-    "last_error": "2026-12-15: gagal",
-    "last_ok": "2026-12-14"
+    "consecutive_failures": 0,
+    "last_error": null,
+    "last_ok": "2026-12-15"
   },
   "feed:https://investasi.kontan.co.id/rss": {
-    "consecutive_failures": 1,
+    "consecutive_failures": 2,
     "last_error": "2026-12-15: gagal",
     "last_ok": "2026-12-14"
   },
   "feed:https://katadata.co.id/rss": {
-    "consecutive_failures": 0,
-    "last_error": null,
+    "consecutive_failures": 1,
+    "last_error": "2026-12-15: gagal",
     "last_ok": "2026-12-15"
   },
   "feed:https://keuangan.kontan.co.id/rss": {
@@ -20,7 +20,7 @@
     "last_ok": "2026-12-15"
   },
   "feed:https://news.detik.com/rss": {
-    "consecutive_failures": 1,
+    "consecutive_failures": 2,
     "last_error": "2026-12-15: gagal",
     "last_ok": "2026-12-14"
   },
@@ -55,7 +55,7 @@
     "last_ok": "2026-12-15"
   },
   "gdelt": {
-    "consecutive_failures": 63,
+    "consecutive_failures": 64,
     "last_error": "2026-12-15: HTTP 429 (rate limited)",
     "last_ok": "2026-10-23"
   },
@@ -99,6 +99,12 @@
     "last_error": "2026-12-15: HTTP 404",
     "last_item_count": 0,
     "last_ok": "2026-12-09"
+  },
+  "https://www.banksumut.co.id/id/pengadaan": {
+    "consecutive_failures": 0,
+    "last_error": null,
+    "last_item_count": 20,
+    "last_ok": "2026-12-15"
   },
   "https://www.bi.go.id/id/layanan/lelang-jasa-barang/default.aspx": {
     "consecutive_failures": 0,
