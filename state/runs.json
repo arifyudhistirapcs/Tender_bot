@@ -644,5 +644,15 @@
     "new_items": 1,
     "slot": "sore",
     "status": "ok"
+  },
+  {
+    "checked": 45,
+    "date": "2026-12-16",
+    "failed": 15,
+    "hour_wib": 7,
+    "mode": "full",
+    "new_items": 3,
+    "slot": "pagi",
+    "status": "ok"
   }
 ]
