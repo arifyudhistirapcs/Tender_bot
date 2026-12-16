@@ -26,6 +26,9 @@ _METHOD_SUFFIX = re.compile(
     r"|penunjukan\s+langsung|pemilihan\s+langsung)\s*)+\)\s*$",
     re.IGNORECASE,
 )
+# Akhiran nomor referensi dalam kurung, mis. "(No. 021/LPd-PP/TPBX/L/2026)",
+# "(Nomor: ...)", "(No: ...)". Nomor di badan judul tidak dibuang.
+_REF_SUFFIX = re.compile(r"\s*\(\s*(?:no|nomor)\b\.?\s*:?[^()]*\)\s*$", re.IGNORECASE)
 
 
 # Halaman pengumuman bernomor (mis. /berita/pengumuman-lelang-33) memuat banyak
@@ -41,7 +44,26 @@ def _is_shared_url(url: str) -> bool:
 
 
 def _strip_method_suffix(title: str) -> str:
-    return _METHOD_SUFFIX.sub("", title or "")
+    return _REF_SUFFIX.sub("", _METHOD_SUFFIX.sub("", title or ""))
+
+
+def _same_title(left: str, right: str) -> bool:
+    """Judul sama/mirip (tanpa akhiran), atau satu memuat yang lain."""
+    a = normalize_text(strip_title_date(_strip_method_suffix(left)))
+    b = normalize_text(strip_title_date(_strip_method_suffix(right)))
+    if not a or not b:
+        return a == b
+    return a in b or b in a or difflib.SequenceMatcher(None, a, b).ratio() >= NEAR_DUP_RATIO
+
+
+def has_distinct_titles(titles: Iterable[str]) -> bool:
+    """True bila ada dua judul yang jelas berbeda (halaman daftar bersama)."""
+    items = list(titles)
+    return any(
+        not _same_title(items[i], items[j])
+        for i in range(len(items))
+        for j in range(i + 1, len(items))
+    )
 
 
 def is_same_url_duplicate(item: Item, seen_urls: Iterable[tuple[str, str]]) -> bool:
