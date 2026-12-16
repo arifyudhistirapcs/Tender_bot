@@ -13,7 +13,9 @@ from . import filters
 from .collectors import bi_tender, html_list, pdf_list, rss, zendesk_section
 from .collectors.base import CollectResult
 from .config import Bank, Keywords, NewsFeed
-from .dedup import ensure_fingerprint, is_near_duplicate, is_same_url_duplicate
+from .dedup import (
+    ensure_fingerprint, has_distinct_titles, is_near_duplicate, is_same_url_duplicate,
+)
 from .enrich import (
     _apply_fields, enrich_item, extract_fields, is_bank_name_only, is_truncated_duplicate,
 )
@@ -365,7 +367,12 @@ def process_candidates(
         # Aturan "url sama = duplikat" tidak berlaku untuk halaman daftar
         # bersama (url dipakai >1 item di run ini atau url sumber banks.yaml),
         # mis. Bank Maluku Malut /informasitender: dua tender IT berbeda.
-        list_page = url_counts.get(item.url, 0) > 1 or _norm_url(item.url) in source_urls
+        # Url yang dipakai item berjudul sama/mirip (portal + agen riset) bukan
+        # halaman daftar: itu tender yang sama.
+        list_page = (
+            (url_counts.get(item.url, 0) > 1 and has_distinct_titles(titles_by_url[item.url]))
+            or _norm_url(item.url) in source_urls
+        )
         if (not list_page and is_same_url_duplicate(item, seen_urls)) or is_near_duplicate(
             item, seen_titles, today
         ):
