@@ -2,74 +2,74 @@
   "feed:https://finance.detik.com/rss": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "feed:https://investasi.kontan.co.id/rss": {
-    "consecutive_failures": 1,
-    "last_error": "2026-12-16: gagal",
+    "consecutive_failures": 2,
+    "last_error": "2026-12-17: gagal",
     "last_ok": "2026-12-16"
   },
   "feed:https://katadata.co.id/rss": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "feed:https://keuangan.kontan.co.id/rss": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "feed:https://news.detik.com/rss": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "feed:https://rss.tempo.co/": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "feed:https://www.antaranews.com/rss/ekonomi.xml": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "feed:https://www.cnbcindonesia.com/market/rss": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "feed:https://www.cnbcindonesia.com/news/rss": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "feed:https://www.cnnindonesia.com/ekonomi/rss": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "feed:https://www.idxchannel.com/rss": {
     "consecutive_failures": 0,
     "last_error": null,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "gdelt": {
-    "consecutive_failures": 66,
-    "last_error": "2026-12-16: HTTP 429 (rate limited)",
+    "consecutive_failures": 67,
+    "last_error": "2026-12-17: HTTP 429 (rate limited)",
     "last_ok": "2026-10-23"
   },
   "https://bantuan.inaproc.id/api/v2/help_center/id-id/sections/11107275848207/articles.json?sort_by=created_at&sort_order=desc&per_page=30": {
     "consecutive_failures": 0,
     "last_error": null,
     "last_item_count": 30,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "https://e-tender.banksultra.co.id/": {
     "consecutive_failures": 0,
     "last_error": null,
     "last_item_count": 10,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "https://eprocurement.bankjatim.co.id/": {
     "consecutive_failures": 25,
@@ -80,11 +80,11 @@
     "consecutive_failures": 0,
     "last_error": null,
     "last_item_count": 165,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "https://www.bankjatim.co.id/id/informasi/lelang-pengadaan": {
-    "consecutive_failures": 0,
-    "last_error": null,
+    "consecutive_failures": 1,
+    "last_error": "2026-12-17: HTTP 502",
     "last_item_count": 383,
     "last_ok": "2026-12-16"
   },
@@ -104,13 +104,13 @@
     "consecutive_failures": 0,
     "last_error": null,
     "last_item_count": 20,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "https://www.bi.go.id/id/layanan/lelang-jasa-barang/default.aspx": {
     "consecutive_failures": 0,
     "last_error": null,
     "last_item_count": 10,
-    "last_ok": "2026-12-16"
+    "last_ok": "2026-12-17"
   },
   "https://www.bpdbali.co.id/pengumuman": {
     "consecutive_failures": 4,
