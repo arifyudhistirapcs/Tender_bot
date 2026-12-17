@@ -216,17 +216,13 @@ banks:
     sources:
       - url: "https://www.bankjatim.co.id/id/informasi/lelang-pengadaan"
         type: html
-      - url: "https://eprocurement.bankjatim.co.id/"
-        type: html
-        needs_js: true
     notes: >-
       Halaman "Lelang Pengadaan" HTML server-side berpaginasi; tiap item
-      tertaut PDF pola /files/pengumuman/<tahun>/<bulan>/. Portal
-      eprocurement.bankjatim.co.id juga terbaca bot pada 9 November 2026
-      dengan empat judul pengadaan. Sejak awal November portal itu selalu
-      timeout dari runner GitHub (25 run berturut-turut per 26 November
-      2026) tetapi terbuka normal dari laptop, jadi dibaca kolektor browser
-      laptop. Pendaftaran peserta luring.
+      tertaut PDF pola /files/pengumuman/<tahun>/<bulan>/. Sejak Desember
+      2026 domain eprocurement.bankjatim.co.id tidak terdaftar di DNS (dicek
+      16-17 Desember 2026 lewat DNS lokal, 1.1.1.1, dan 8.8.8.8), jadi portal
+      itu tidak lagi dipantau; bila domain aktif lagi, tambahkan kembali
+      dengan needs_js: true. Pendaftaran peserta luring.
 
   - name: BPD Bali
     aliases: ["BPD Bali", "Bank Pembangunan Daerah Bali"]

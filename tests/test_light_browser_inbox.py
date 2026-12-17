@@ -1,6 +1,5 @@
 """Kontrak inbox browser untuk mode light dan portal publik baru."""
 
-from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -79,24 +78,15 @@ def test_light_tanpa_inbox_tetap_sama(tmp_path):
 @pytest.mark.parametrize(
     ("bank_name", "url", "fixture"),
     [
-        ("Bank Jatim", "https://eprocurement.bankjatim.co.id/", "bankjatim_eproc.html"),
         ("Bank Sultra", "https://e-tender.banksultra.co.id/", "banksultra_etender.html"),
     ],
 )
-def test_portal_baru_bank_jatim_dan_sultra_dikoleksi(
+def test_portal_baru_bank_sultra_dikoleksi(
     tmp_path, bank_name, url, fixture
 ):
-    """Kedua source baru dibaca kolektor HTML memakai fixture lokal kecil.
-
-    Portal e-proc Bank Jatim dipindah ke kolektor browser laptop (needs_js)
-    sejak 26 Nov 2026 karena selalu timeout dari runner GitHub. Parser HTML-nya
-    tetap diuji di sini dengan needs_js dimatikan pada salinan source.
-    """
+    """Source baru Bank Sultra dibaca kolektor HTML memakai fixture lokal kecil."""
     configured = {bank.name: bank for bank in load_banks()}[bank_name]
     source = next(item for item in configured.sources if item.url == url)
-    if bank_name == "Bank Jatim":
-        assert source.needs_js is True
-        source = replace(source, needs_js=False)
     bank = Bank(
         name=configured.name,
         aliases=configured.aliases,
@@ -116,19 +106,20 @@ def test_portal_baru_bank_jatim_dan_sultra_dikoleksi(
     assert "EDC" in report.dropped[0][1]
 
 
-def test_portal_eproc_bank_jatim_ditunda_ke_browser(tmp_path):
-    """Mode light melewati portal e-proc Bank Jatim; halaman lelang utama tetap dibaca."""
+def test_portal_eproc_bank_jatim_sudah_dihapus(tmp_path):
+    """Portal e-proc Bank Jatim (domain mati sejak Des 2026) bukan source lagi; halaman utama tetap dibaca."""
     configured = {bank.name: bank for bank in load_banks()}["Bank Jatim"]
     main_url = "https://www.bankjatim.co.id/id/informasi/lelang-pengadaan"
     eproc_url = "https://eprocurement.bankjatim.co.id/"
     by_url = {s.url: s for s in configured.sources}
     assert by_url[main_url].needs_js is False
-    assert by_url[eproc_url].needs_js is True
+    assert eproc_url not in by_url
 
     report = run_light(
         FakeFetcher({main_url: (200, "<html><body></body></html>")}),
         [configured], KW, State.load(tmp_path), TODAY, skip_news=True,
     )
 
-    assert any(eproc_url in note for note in report.deferred_js)
-    assert all(eproc_url not in name for name, _ in report.failed)
+    assert report.checked == 1
+    assert report.failed == []
+    assert not any(eproc_url in note for note in report.deferred_js)
