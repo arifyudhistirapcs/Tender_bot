@@ -356,7 +356,10 @@ def process_candidates(
         if is_bank_name_only(item.title,
                              names_by_bank.get(normalize_text(item.bank), [item.bank])):
             continue
-        verdict = filters.evaluate(item, keywords, today)
+        verdict = filters.evaluate(
+            item, keywords, today,
+            titles_by_url[item.url] + titles_by_bank[normalize_text(item.bank)],
+        )
         if not verdict.passed:
             continue
         report.passed_filter += 1

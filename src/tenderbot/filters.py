@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import Optional
+from typing import Iterable, Optional
 
 from .config import Keywords
 from .models import Item, normalize_text, parse_iso_date
@@ -37,8 +37,25 @@ def _contains_word(haystack: str, needles: list[str]) -> Optional[str]:
     return None
 
 
-def evaluate(item: Item, keywords: Keywords, today: date) -> FilterResult:
+def _evidence_has_other_title(item: Item, other_titles: Iterable[str]) -> bool:
+    """True bila evidence memuat judul kandidat lain (kartu tetangga di halaman daftar)."""
+    evidence = normalize_text(item.evidence)
+    own = normalize_text(item.title)
+    for other in other_titles:
+        norm = normalize_text(other)
+        # shortcut: judul terpotong ("...") tidak cocok persis; naikkan bila ada kasusnya.
+        if norm and norm != own and own not in norm and norm not in own and norm in evidence:
+            return True
+    return False
+
+
+def evaluate(
+    item: Item, keywords: Keywords, today: date, other_titles: Iterable[str] = ()
+) -> FilterResult:
     """Terapkan aturan saringan ke satu item.
+
+    other_titles: judul kandidat lain dari bank/url yang sama. Untuk item portal,
+    kata EDC dicocokkan pada judul saja bila evidence memuat judul kandidat lain.
 
     Procurement dan reject diperiksa pada judul + evidence. Kategori EDC juga
     memakai keduanya, sedangkan kategori alih daya/data hanya memakai judul
@@ -78,7 +95,11 @@ def evaluate(item: Item, keywords: Keywords, today: date) -> FilterResult:
         supplied_category in VALID_CATEGORIES - {"edc"} and item.source_type == "portal"
     ):
         item.category = supplied_category
-    elif _contains_any(text, keywords.edc):
+    elif _contains_any(
+        title if item.source_type == "portal" and _evidence_has_other_title(item, other_titles)
+        else text,
+        keywords.edc,
+    ):
         item.category = "edc"
     elif item.source_type == "portal" and _contains_any(title, keywords.alih_data):
         item.category = "alih_data"
