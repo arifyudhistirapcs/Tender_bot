@@ -158,6 +158,13 @@ def cmd_run(args: argparse.Namespace) -> int:
         feeds = []
 
     skip, reason = should_skip(today, holidays)
+    offday_reason: Optional[str] = None
+    if skip and args.check_offday:
+        # Hari libur dicek satu kali (tidak dilewati); alasan dicatat di laporan.
+        offday_reason = reason
+        skip = False
+        print(f"[tenderbot] {run_date} {reason}: --check-offday, run tetap jalan.",
+              file=sys.stderr)
     if skip:
         print(f"[tenderbot] {run_date} dilewati: {reason}. Tidak mengirim.",
               file=sys.stderr)
@@ -246,18 +253,29 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     _print_report(report)
 
-    payload = gchat.build_message(
-        report.new_items, report.monitored_banks, report.failed, note=note
-    )
-    outcome = gchat.send(payload, dry_run=args.dry_run)
+    # Hari libur + 0 tender baru: jangan kirim pesan sepi ke Space. Dianggap
+    # sukses (slot tetap ditandai) supaya --once-per-slot dan state tetap benar.
+    offday_quiet = bool(offday_reason) and not report.new_items
+    if offday_quiet:
+        outcome = gchat.SendOutcome(
+            sent=True, dry_run=args.dry_run,
+            message="hari libur, 0 tender baru: Space tidak dikirimi pesan",
+        )
+    else:
+        payload = gchat.build_message(
+            report.new_items, report.monitored_banks, report.failed, note=note
+        )
+        outcome = gchat.send(payload, dry_run=args.dry_run)
     print(f"[tenderbot] {outcome.message}", file=sys.stderr)
 
     # Laporan detail: tulis SEBELUM/terlepas dari penyimpanan state.
     _emit_report(
         args,
         report,
-        ReportContext(event=event, dry_run=args.dry_run, sent=outcome.sent,
-                      skipped=None, fallback_note=bool(note)),
+        ReportContext(event=event, dry_run=args.dry_run,
+                      sent=outcome.sent and not offday_quiet,
+                      skipped=None, fallback_note=bool(note),
+                      offday=offday_reason, offday_quiet=offday_quiet),
     )
 
     # State hanya disimpan bila run sukses dan (terkirim ATAU dry-run).
@@ -315,6 +333,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--once-per-slot", action="store_true",
         help="penjaga slot: bila sudah ada run non-dry-run di tanggal + slot "
              "(pagi <12.00 WIB / sore) yang sama, keluar tanpa kirim",
+    )
+    run_p.add_argument(
+        "--check-offday", action="store_true",
+        help="jangan lewati akhir pekan/hari libur; bila 0 tender baru pada hari "
+             "libur, Space tidak dikirimi pesan (laporan tetap ditulis)",
     )
     run_p.add_argument(
         "--event", metavar="NAME", default="",
