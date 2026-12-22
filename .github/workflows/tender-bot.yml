@@ -34,6 +34,11 @@ on:
         description: "Penjaga slot: berhenti bila slot (pagi/sore) hari ini sudah terisi"
         type: boolean
         default: false
+      offday:
+        description: "Cek hari libur: \"true\" = jangan lewati akhir pekan/libur (tanpa pesan bila 0 tender baru)"
+        type: string
+        required: false
+        default: "false"
 
 # Dua run tidak boleh menulis state/ bersamaan. Jangan batalkan run berjalan.
 concurrency:
@@ -77,6 +82,7 @@ jobs:
           IN_INBOX_REF: ${{ github.event.inputs.inbox_ref }}
           IN_FALLBACK: ${{ github.event.inputs.fallback }}
           IN_SLOT_GUARD: ${{ github.event.inputs.slot_guard }}
+          IN_OFFDAY: ${{ github.event.inputs.offday }}
         run: |
           if [ "$EVENT_NAME" = "schedule" ]; then
             echo "mode=light" >> "$GITHUB_OUTPUT"
@@ -84,6 +90,7 @@ jobs:
             echo "inbox_ref=" >> "$GITHUB_OUTPUT"
             # Run terjadwal SELALU memakai penjaga slot (sekali per slot per hari).
             echo "slot_guard=true" >> "$GITHUB_OUTPUT"
+            echo "offday=false" >> "$GITHUB_OUTPUT"
             # Cadangan hanya untuk run PAGI pada Senin (1), Rabu (3) & Jumat (5) WIB.
             dow="$(TZ=Asia/Jakarta date +%u)"
             if [ "$SCHEDULE" = "40 0 * * 1-5" ] && { [ "$dow" = "1" ] || [ "$dow" = "3" ] || [ "$dow" = "5" ]; }; then
@@ -114,6 +121,11 @@ jobs:
             echo "inbox_ref=$IN_INBOX_REF" >> "$GITHUB_OUTPUT"
             echo "fallback=$IN_FALLBACK" >> "$GITHUB_OUTPUT"
             echo "slot_guard=$IN_SLOT_GUARD" >> "$GITHUB_OUTPUT"
+            case "$IN_OFFDAY" in
+              true|false) echo "offday=$IN_OFFDAY" >> "$GITHUB_OUTPUT" ;;
+              "") echo "offday=false" >> "$GITHUB_OUTPUT" ;;
+              *) echo "::error::offday harus true atau false" >&2; exit 2 ;;
+            esac
           fi
 
       # Inbox full atau light: ambil file dari ref inbox_ref ke path sementara.
@@ -152,6 +164,9 @@ jobs:
           fi
           if [ "${{ steps.params.outputs.slot_guard }}" = "true" ]; then
             args="$args --once-per-slot"
+          fi
+          if [ "${{ steps.params.outputs.offday }}" = "true" ]; then
+            args="$args --check-offday"
           fi
           if [ -n "${{ steps.params.outputs.inbox_ref }}" ]; then
             args="$args --inbox ${{ steps.inbox.outputs.path }}"

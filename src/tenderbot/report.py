@@ -59,6 +59,8 @@ class ReportContext:
     sent: bool = False
     skipped: Optional[str] = None   # None bila run jalan; alasan bila dilewati
     fallback_note: bool = False     # True bila riset penuh tidak berjalan hari ini
+    offday: Optional[str] = None    # alasan hari libur bila run jalan karena --check-offday
+    offday_quiet: bool = False      # True: libur + 0 tender baru, pesan Space tidak dikirim
 
 
 def _fmt_date_long(iso: Optional[str]) -> Optional[str]:
@@ -92,6 +94,8 @@ def build_report_json(report: RunReport, ctx: ReportContext) -> dict:
         "sent": ctx.sent,
         "skipped": ctx.skipped,
         "fallback_note": ctx.fallback_note,
+        "offday": ctx.offday,
+        "offday_quiet": ctx.offday_quiet,
         "counts": {
             "checked": report.checked,
             "failed": len(report.failed),
@@ -175,6 +179,8 @@ def _gchat_status_line(ctx: ReportContext) -> str:
     """Status pesan Google Chat untuk ringkasan report.md."""
     if ctx.skipped:
         return f"Pesan Google Chat: DILEWATI ({ctx.skipped}), tidak ada yang dikirim."
+    if ctx.offday_quiet:
+        return "Hari libur: tidak ada tender baru, Space tidak dikirimi pesan."
     if ctx.dry_run:
         return "Pesan Google Chat: DRY-RUN (tidak dikirim, hanya dicetak)."
     if ctx.sent:
@@ -204,6 +210,8 @@ def build_report_md(report: RunReport, ctx: ReportContext) -> str:
             f"berjalan {c.ongoing_count}, akan dibuka {c.upcoming_count}, "
             f"tanggal tutup belum diketahui {c.unknown_count})."
         )
+    if ctx.offday:
+        lines.append(f"Cek hari libur ({ctx.offday}) dijalankan dengan --check-offday.")
     lines.append(_gchat_status_line(ctx))
     lines.extend(report.notes)
     if ctx.fallback_note:
