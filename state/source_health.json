@@ -1,11 +1,11 @@
 {
   "feed:https://finance.detik.com/rss": {
-    "consecutive_failures": 2,
-    "last_error": "2026-12-30: gagal",
-    "last_ok": "2026-12-29"
+    "consecutive_failures": 0,
+    "last_error": null,
+    "last_ok": "2026-12-30"
   },
   "feed:https://investasi.kontan.co.id/rss": {
-    "consecutive_failures": 14,
+    "consecutive_failures": 15,
     "last_error": "2026-12-30: gagal",
     "last_ok": "2026-12-18"
   },
@@ -20,9 +20,9 @@
     "last_ok": "2026-12-30"
   },
   "feed:https://news.detik.com/rss": {
-    "consecutive_failures": 1,
-    "last_error": "2026-12-30: gagal",
-    "last_ok": "2026-12-29"
+    "consecutive_failures": 0,
+    "last_error": null,
+    "last_ok": "2026-12-30"
   },
   "feed:https://rss.tempo.co/": {
     "consecutive_failures": 0,
@@ -55,7 +55,7 @@
     "last_ok": "2026-12-30"
   },
   "gdelt": {
-    "consecutive_failures": 84,
+    "consecutive_failures": 85,
     "last_error": "2026-12-30: HTTP 429 (rate limited)",
     "last_ok": "2026-10-23"
   },
@@ -77,7 +77,7 @@
     "last_ok": null
   },
   "https://www.bankaltimtara.co.id/id/info/lelang": {
-    "consecutive_failures": 14,
+    "consecutive_failures": 15,
     "last_error": "2026-12-30: timeout > 20d",
     "last_item_count": 165,
     "last_ok": "2026-12-18"
@@ -101,13 +101,13 @@
     "last_ok": "2026-12-09"
   },
   "https://www.banksumut.co.id/id/pengadaan": {
-    "consecutive_failures": 6,
+    "consecutive_failures": 7,
     "last_error": "2026-12-30: timeout > 20d",
     "last_item_count": 18,
     "last_ok": "2026-12-26"
   },
   "https://www.bi.go.id/id/layanan/lelang-jasa-barang/default.aspx": {
-    "consecutive_failures": 3,
+    "consecutive_failures": 4,
     "last_error": "2026-12-30: 0 baris tabel pengadaan BI",
     "last_item_count": 10,
     "last_ok": "2026-12-28"
